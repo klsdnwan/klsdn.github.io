@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课堂小组评价表（完整版）</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f0f4f9;
+            padding: 20px;
+        }
+        .header-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header-card h1 {
+            color: #4a6cf7;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .header-card p {
+            color: #666;
+            text-align: center;
+            font-size: 14px;
+        }
+        .instruction-card {
+            background: #e8f4ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .instruction-card h3 {
+            color: #2b7cd3;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .instruction-card ul {
+            color: #333;
+            font-size: 13px;
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            min-width: 1000px;
+        }
+        table th {
+            background-color: #4a6cf7;
+            color: white;
+            padding: 10px;
+            font-size: 13px;
+            position: sticky;
+            top: 0;
+        }
+        table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        .dim-col {
+            text-align: left;
+            font-size: 13px;
+            color: #333;
+            width: 120px;
+        }
+        .rule-col {
+            text-align: left;
+            font-size: 12px;
+            color: #666;
+            width: 350px;
+            line-height: 1.4;
+        }
+        .group-col {
+            width: 120px;
+        }
+        .score-input {
+            width: 55px;
+            padding: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 13px;
+        }
+        .text-area-input {
+            width: 100%;
+            height: 60px;
+            padding: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 12px;
+            resize: vertical;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .radar-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .radar-section h2 {
+            color: #4a6cf7;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .radar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .radar-card {
+            background: #f9fafc;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+        .radar-card h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .radar-card .total-score {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #4a6cf7;
+            font-size: 16px;
+        }
+        canvas {
+            width: 200px !important;
+            height: 200px !important;
+            max-width: 200px;
+            max-height: 200px;
+            margin: 0 auto;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-card">
+        <h1>课堂小组评价表（完整版）</h1>
+        <p>分项限分录入 + 成功之处/努力方向填写 + 实时雷达图统计</p>
+    </div>
+
+    <div class="instruction-card">
+        <h3>使用说明</h3>
+        <ul>
+            <li>根据评分细则, 第一小组和第二小组互评, 第三小组和第四小组互评。</li>
+            <li>操作后雷达图、小组总分自动实时更新</li>
+        </ul>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th class="dim-col">评价维度</th>
+                    <th class="rule-col">评分细则（评价规则）</th>
+                    <th class="group-col">第一组</th>
+                    <th class="group-col">第二组</th>
+                    <th class="group-col">第三组</th>
+                    <th class="group-col">第四组</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="dim-col">流程图<br/>(满分2分)</td>
+                    <td class="rule-col">设计步骤每错一个扣0.2分，步骤对应的工作成果错一个扣0.2分，满分2分。</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="0" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="0" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="0" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="0" data-max="2" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">起点<br/>(满分0.5分)</td>
+                    <td class="rule-col">停靠位置不合理，扣0.1分，满分0.5分；</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="1" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="1" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="1" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="1" data-max="0.5" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">终点<br/>(满分0.5分)</td>
+                    <td class="rule-col">停靠位置不合理，扣0.1分，满分0.5分；</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="2" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="2" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="2" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="2" data-max="0.5" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">停靠点<br/>(满分2分)</td>
+                    <td class="rule-col">顺序未围绕展示主题逻辑和访客认知顺序展开，未标注讲解主题扣0.3分，满分2分；</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="3" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="3" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="3" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="3" data-max="2" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">导览方向<br/>(满分0.5分)</td>
+                    <td class="rule-col">未采用单向连续路线，有折返和交叉，扣0.1分，满分0.5分；</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="4" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="4" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="4" data-max="0.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="4" data-max="0.5" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">避让区域<br/>(满分1.5分)</td>
+                    <td class="rule-col">未标注避让区域或者避让距离不足0.8米，每处扣0.2分，满分1.5分；</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="5" data-max="1.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="5" data-max="1.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="5" data-max="1.5" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="5" data-max="1.5" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">讲解节奏<br/>(满分1分)</td>
+                    <td class="rule-col">未给出各停靠点具体讲解时长或时长分配不合理，扣0.3分，满分1分；</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="6" data-max="1" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="6" data-max="1" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="6" data-max="1" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="6" data-max="1" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">展示技巧<br/>(满分2分)</td>
+                    <td class="rule-col">逻辑清晰，专业术语正确，声音响亮，语速适中，肢体动作大方得体。优秀2分，良好1.5分，待提升1分。</td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="1" data-index="7" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="2" data-index="7" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="3" data-index="7" data-max="2" value=""></td>
+                    <td><input type="number" step="0.1" class="score-input" data-group="4" data-index="7" data-max="2" value=""></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">成功之处</td>
+                    <td class="rule-col">可填写评价、字数或分数</td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                </tr>
+                <tr>
+                    <td class="dim-col">努力方向</td>
+                    <td class="rule-col">可填写评价、字数或分数</td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                    <td><textarea class="text-area-input"></textarea></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="radar-section">
+        <h2>小组表现雷达图</h2>
+        <div class="radar-grid">
+            <div class="radar-card">
+                <h4>第1组</h4>
+                <canvas id="radar1"></canvas>
+                <div class="total-score">总分: <span id="total1">0.00</span></div>
+            </div>
+            <div class="radar-card">
+                <h4>第2组</h4>
+                <canvas id="radar2"></canvas>
+                <div class="total-score">总分: <span id="total2">0.00</span></div>
+            </div>
+            <div class="radar-card">
+                <h4>第3组</h4>
+                <canvas id="radar3"></canvas>
+                <div class="total-score">总分: <span id="total3">0.00</span></div>
+            </div>
+            <div class="radar-card">
+                <h4>第4组</h4>
+                <canvas id="radar4"></canvas>
+                <div class="total-score">总分: <span id="total4">0.00</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dimMax = [2, 0.5, 0.5, 2, 0.5, 1.5, 1, 2];
+        const labels = [
+            '流程图','起点','终点','停靠点',
+            '导览方向','避让区域','讲解节奏','展示技巧'
+        ];
+        const groupCount = 4;
+        const dimCount = 8;
+
+        let scoreData = Array(groupCount).fill(0).map(() => Array(dimCount).fill(0));
+        const charts = [];
+
+        for (let i = 0; i < groupCount; i++) {
+            const ctx = document.getElementById(`radar${i+1}`).getContext('2d');
+            charts.push(new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `第${i+1}组`,
+                        data: scoreData[i],
+                        backgroundColor: 'rgba(74, 108, 247, 0.2)',
+                        borderColor: 'rgba(74, 108, 247, 1)',
+                        borderWidth: 1,
+                        pointBackgroundColor: 'rgba(74, 108, 247, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            min: 0,
+                            max: 2,
+                            ticks: { stepSize: 0.5, display: false }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            }));
+        }
+
+        const inputs = document.querySelectorAll('.score-input');
+        inputs.forEach(input => {
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter') updateScore(input);
+            });
+            input.addEventListener('blur', () => updateScore(input));
+        });
+
+        function updateScore(el) {
+            const g = Number(el.dataset.group) - 1;
+            const d = Number(el.dataset.index);
+            const max = parseFloat(el.dataset.max);
+            let val = el.value.trim();
+
+            // 空字符串 → 视为0，但框里保持空白
+            if (val === '') {
+                scoreData[g][d] = 0;
+                charts[g].data.datasets[0].data = scoreData[g];
+                charts[g].update();
+                updateTotal(g + 1);
+                return;
+            }
+
+            val = parseFloat(val);
+            if (isNaN(val)) val = 0;
+            if (val < 0) val = 0;
+            if (val > max) val = max;
+
+            el.value = val; // 合法数字才回填
+            scoreData[g][d] = val / dimMax[d] * 2;
+
+            charts[g].data.datasets[0].data = scoreData[g];
+            charts[g].update();
+            updateTotal(g + 1);
+        }
+
+        function updateTotal(groupNum) {
+            const g = groupNum - 1;
+            let total = 0;
+            for(let i = 0; i < dimCount; i++){
+                total += scoreData[g][i] / 2 * dimMax[i];
+            }
+            document.getElementById(`total${groupNum}`).textContent = total.toFixed(2);
+        }
+    </script>
+</body>
+</html>
